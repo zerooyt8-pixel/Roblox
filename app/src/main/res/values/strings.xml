@@ -1,0 +1,367 @@
+<resources>
+    <string name="app_name">Roblox</string>
+    <string name="cd_open_menu">Open menu</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_search">Search</string>
+    <string name="cd_robux">Robux</string>
+    <string name="cd_notifications">Notifications</string>
+    <string name="cd_compose_chat">New chat</string>
+    <string name="cd_filter">Filter</string>
+    <string name="cd_more_options">More options</string>
+    <string name="cd_join_friends">Join friends</string>
+    <string name="cd_play_game">Play</string>
+    <string name="cd_undo">Undo</string>
+    <string name="cd_redo">Redo</string>
+    <string name="cd_pose_settings">Pose and settings</string>
+    <string name="tab_for_you">For you</string>
+    <string name="tab_charts">Charts</string>
+    <string name="action_add_friends">Add friends</string>
+    <string name="action_share_qr">Share QR</string>
+    <string name="lets_play_bold">Let\'s play! </string>
+    <string name="lets_play_subtitle">Start\nby adding a friend.</string>
+    <string name="section_recommended">Recommended For You</string>
+    <string name="section_continue">Continue</string>
+    <string name="game_snipe_for_animals">Snipe For Animals</string>
+    <string name="rating_96">96% Rating</string>
+    <string name="game_steal_an_egg">Steal An Egg</string>
+    <string name="rating_91">91% Rating</string>
+    <string name="game_throw_an_egg">Throw An Egg Into Sp…</string>
+    <string name="rating_94">94% Rating</string>
+    <string name="game_anime_pixel_legends">Anime Pixel Legends</string>
+    <string name="rating_93">93% Rating</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_chat">Chat</string>
+    <string name="nav_me">Me</string>
+    <string name="cd_avatar">User avatar</string>
+    <string name="drawer_display_name">king73…</string>
+    <string name="drawer_username">@king7…</string>
+    <string name="drawer_status_unchecked">Unchecked</string>
+    <string name="cd_account_dropdown">Account options</string>
+    <string name="robux_balance_zero">0</string>
+    <string name="action_buy_robux">Buy Robux</string>
+    <string name="menu_continue_playing">Continue Playing</string>
+    <string name="menu_friends">Friends</string>
+    <string name="menu_communities">Communities</string>
+    <string name="menu_inventory">Inventory</string>
+    <string name="menu_trades">Trades</string>
+    <string name="menu_messages">Messages</string>
+    <string name="menu_roblox_plus">Roblox Plus</string>
+    <string name="menu_buy_gift_cards">Buy Gift Cards</string>
+    <string name="menu_settings">Settings</string>
+    <string name="menu_help_safety">Help &amp; Safety</string>
+    <string name="menu_learn">Learn</string>
+    <string name="menu_create">Create</string>
+    <string name="badge_one">1</string>
+    <string name="action_switch_accounts">Switch Accounts</string>
+
+    <!-- Switch Accounts Sheet -->
+    <string name="switch_accounts_title">Switch accounts</string>
+    <string name="account_king_name">king7373777</string>
+    <string name="account_king_handle">@king7373777</string>
+    <string name="account_ravemark_name">ravemark_123456</string>
+    <string name="account_ravemark_handle">@ravemark_123456</string>
+    <string name="status_signed_out">Signed out</string>
+    <string name="action_add_an_account">Add an account</string>
+    <string name="action_manage_accounts">Manage accounts</string>
+
+    <!-- Robux Store -->
+    <string name="action_send">Send</string>
+    <string name="robux_packages_title">Robux packages</string>
+    <string name="robux_terms_prefix">By purchasing Robux, you agree to our </string>
+    <string name="robux_terms_bold">Terms of Use</string>
+    <string name="robux_terms_suffix">, including the arbitration clause and revocation policy.</string>
+    <string name="badge_for_you">For you</string>
+    <string name="new_on_roblox">New on Roblox</string>
+    <string name="learn_more">Learn more</string>
+    <string name="plus_title">Roblox Plus</string>
+    <string name="plus_500_title">Plus 500</string>
+    <string name="plus_1000_title">Plus 1000</string>
+    <string name="plus_2000_title">Plus 2000</string>
+    <string name="plus_perk_discount">Up to 20% off on items and avatars</string>
+    <string name="plus_perk_servers">Free private servers</string>
+    <string name="plus_perk_send">Send Robux for free</string>
+    <string name="plus_perk_customize">Customize profile and app theme</string>
+    <string name="plus_everything_in_plus">Everything in Plus</string>
+    <string name="plus_500_robux">+500 Robux every month</string>
+    <string name="plus_1000_robux">+1,000 Robux every month</string>
+    <string name="plus_2000_robux">+2,000 Robux every month</string>
+    <string name="plus_500_value">₱700.00 total value</string>
+    <string name="plus_1000_value">₱1,030.00 total value</string>
+    <string name="plus_2000_value">₱1,710.00 total value</string>
+    <string name="more_ways_robux">More ways to get Robux</string>
+    <string name="gift_card_title">Gift Card</string>
+    <string name="gift_card_desc">Enjoy 25% more Robux on Roblox gift cards</string>
+    <string name="action_buy">Buy</string>
+    <string name="faq_title">FAQ</string>
+    <string name="faq_q1">What are Robux?</string>
+    <string name="faq_a1">Robux is the virtual currency used across Roblox to purchase avatar items, accessories, and in-experience perks.</string>
+    <string name="faq_q2">Where are my Robux?</string>
+    <string name="faq_a2">Purchased Robux appear immediately in your Robux balance at the top of the home screen and menu.</string>
+    <string name="faq_q3">Do Robux expire?</string>
+    <string name="faq_a3">No, Robux added to your account balance do not expire.</string>
+
+    <!-- Chat & Add Friends -->
+    <string name="chat_title">Chat</string>
+    <string name="add_friends_title">Add Friends</string>
+    <string name="no_friends_desc">You haven\'t added any friends yet. To get started, find and add your friends on Roblox.</string>
+    <string name="search_for_people">Search for people</string>
+    <string name="tab_add_friends">Add friends</string>
+    <string name="tab_friends">Friends</string>
+    <string name="action_contacts">Contacts</string>
+    <string name="action_qr_code">QR code</string>
+    <string name="people_you_may_know">People You May Know</string>
+    <string name="played_together">Played together</string>
+    <string name="action_add">Add</string>
+    <string name="action_added">Added</string>
+    <string name="filter_all">All</string>
+    <string name="filter_online">Online</string>
+    <string name="filter_trusted">Trusted</string>
+
+    <!-- Me / Avatar Screen -->
+    <string name="seg_marketplace">Marketplace</string>
+    <string name="seg_customize">Customize</string>
+    <string name="cat_all">All</string>
+    <string name="cat_avatars">Avatars</string>
+    <string name="cat_backgrounds">Backgrounds</string>
+    <string name="cat_body">Body</string>
+    <string name="cat_clothing">Clothing</string>
+    <string name="cat_accessories">Accessories</string>
+    <string name="cat_ba">Ba</string>
+    <string name="item_starwisp">Starwisp</string>
+    <string name="item_john">John</string>
+    <string name="item_knit_sweater">Knit Sweater …</string>
+    <string name="creator_roblox">Roblox</string>
+    <string name="price_free">Free</string>
+    <string name="action_add_edit">Add/Edit</string>
+    <string name="section_you_may_like">You May Also Like</string>
+    <string name="item_tall_muscle">Tall 6 Pack Mu…</string>
+    <string name="item_mini_plushie">Mini Plushie</string>
+    <string name="item_r6">R6</string>
+
+    <!-- Game Detail Sheet -->
+    <string name="detail_creator_steal_egg">and Collect Rare Pets</string>
+    <string name="detail_maturity_minimal">Maturity: Minimal</string>
+    <string name="detail_active_count">1.2M active</string>
+    <string name="detail_notify">Notify</string>
+    <string name="detail_events">Events</string>
+    <string name="detail_event_time">Sat, Dec 12 at 11:00 PM</string>
+
+    <!-- Settings / Customization Studio -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_subtitle_badge">Customize</string>
+    <string name="settings_badges_title">Profile Badges</string>
+    <string name="settings_badges_desc">Toggle profile badges visible across your account view.</string>
+    <string name="badge_plus_title">Roblox Plus</string>
+    <string name="badge_plus_desc">Show Roblox+ badge on profile</string>
+    <string name="badge_verified_title">Verified Badge</string>
+    <string name="badge_verified_desc">Display blue verified seal badge</string>
+    <string name="badge_dev_title">Roblox Developer</string>
+    <string name="badge_dev_desc">Enable developer badge on profile</string>
+    <string name="settings_robux_title">Robux Balances</string>
+    <string name="settings_robux_desc">Letters and symbols supported (e.g. 0, 100, 1k, 1m, 1b, 1t, or custom text).</string>
+    <string name="settings_balance_value">Balance Value</string>
+    <string name="settings_displays_navbar">Displays in navbar as</string>
+    <string name="settings_exact_balance">Exact balance kept</string>
+    <string name="settings_currency_title">Store Currency</string>
+    <string name="settings_currency_desc">Choose country currency for Buy Robux &amp; checkout pricing.</string>
+    <string name="settings_country_currency">Country &amp; Currency</string>
+    <string name="settings_active_currency">Active checkout currency</string>
+    <string name="settings_theme_title">Theme Mode</string>
+    <string name="settings_theme_desc">Choose between Light Mode and Dark Mode for the app interface.</string>
+    <string name="settings_light_mode">Light Mode</string>
+    <string name="settings_dark_mode">Dark Mode</string>
+    <string name="settings_current_appearance">Current appearance</string>
+    <string name="settings_up_to_date">All settings up to date</string>
+    <string name="settings_unsaved">Unsaved changes</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save_changes">Save Changes</string>
+    <string name="settings_select_currency">Select Currency</string>
+
+    <!-- Scrollable Home & Charts -->
+    <string name="section_todays_picks">Today\'s Picks</string>
+    <string name="section_trending_ph">Trending Games in Philippines</string>
+    <string name="section_popular_experiences">Popular Experiences</string>
+    <string name="section_top_rated">Top Rated</string>
+    <string name="charts_top_trending">Top Trending</string>
+    <string name="charts_top_earning">Most Popular</string>
+    <string name="charts_up_and_coming">Up-and-Coming</string>
+    <string name="tab_see_all">See all</string>
+
+    <!-- Global Search -->
+    <string name="search_hint">Search</string>
+    <string name="search_try_searching_for">Try searching for</string>
+    <string name="search_recently_visited">Recently Visited</string>
+    <string name="search_tab_all">All</string>
+    <string name="search_tab_experiences">Experiences</string>
+    <string name="search_tab_people">People</string>
+    <string name="search_tab_marketplace">Marketplace</string>
+    <string name="search_no_results">No results found. Try another keyword.</string>
+    <string name="search_searching">Searching Roblox…</string>
+    <string name="search_live_error">Could not reach Roblox servers right now. Showing local catalog matches.</string>
+    <string name="action_retry">Retry</string>
+    <string name="detail_by_creator">By %1$s</string>
+    <string name="action_view_all">View all</string>
+    <string name="status_verified_user">Verified</string>
+    <string name="profile_about">About</string>
+    <string name="profile_joined">Joined %1$s</string>
+    <string name="profile_user_id">User ID: %1$s</string>
+    <string name="people_search_error">Could not reach Roblox Users API. Showing local matches.</string>
+
+    <!-- Updated Search, Profile & Send Robux -->
+    <string name="search_tab_top">Top</string>
+    <string name="search_tab_games">Games</string>
+    <string name="profile_title">Profile</string>
+    <string name="profile_add_friend">Add friend</string>
+    <string name="profile_add_friend_cap">Add Friend</string>
+    <string name="profile_add_trusted">Add trusted…</string>
+    <string name="profile_trusted">Trusted</string>
+    <string name="profile_currently_wearing">Currently Wearing</string>
+    <string name="profile_view_full">View full profile</string>
+    <string name="profile_no_bio">No bio yet</string>
+    <string name="profile_more">more</string>
+    <string name="profile_less">less</string>
+    <string name="profile_favorites">Favorites</string>
+    <string name="profile_communities">Communities</string>
+    <string name="profile_friends_label">%1$s Friends</string>
+    <string name="profile_followers_label">%1$s Followers</string>
+    <string name="profile_following_label">%1$s Following</string>
+    <string name="profile_3d_badge">3D</string>
+
+    <string name="menu_send_robux">Send Robux</string>
+    <string name="menu_follow">Follow</string>
+    <string name="menu_following">Following</string>
+    <string name="menu_trade_items">Trade items</string>
+    <string name="menu_favorites">Favorites</string>
+    <string name="menu_block_user">Block user</string>
+    <string name="menu_blocked_user">Unblock user</string>
+    <string name="menu_report_abuse">Report abuse</string>
+
+    <string name="get_plus_title">Get Roblox Plus</string>
+    <string name="get_plus_perk_1" formatted="false">10% off first 60 days, then 20% off items and avatars</string>
+    <string name="get_plus_perk_2">Customize your app icon, theme, and profile frame</string>
+    <string name="get_plus_perk_3">Free private servers</string>
+    <string name="get_plus_perk_4">Send Robux for free</string>
+    <string name="action_subscribe">Subscribe</string>
+    <string name="get_plus_terms_prefix">By clicking \"Subscribe\", you agree to the Roblox </string>
+    <string name="get_plus_terms_link">Subscription Terms</string>
+    <string name="get_plus_terms_suffix">. You will be automatically charged each month until you cancel.</string>
+    <string name="get_plus_settings_hint">Enable Roblox Plus badge in Settings to unlock Send Robux.</string>
+
+    <string name="send_robux_title">Send Robux</string>
+    <string name="send_robux_min_error">Send 10 or more Robux.</string>
+    <string name="action_next">Next</string>
+    <string name="action_done">Done</string>
+    <string name="send_robux_sent_title">Robux Sent!</string>
+    <string name="send_robux_sent_desc">You sent %1$s Robux to %2$s.</string>
+    <string name="send_robux_friend_duration">Friend duration unavailable  ·  0 mutual Friends</string>
+    <string name="send_robux_join_unavailable">Join date unavailable</string>
+    <string name="send_robux_disclaimer">You need an age check or parental consent to send Robux. Once you send, you cannot cancel.</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_ok">OK</string>
+    <string name="you_sent_robux">You sent %1$s Robux</string>
+    <string name="send_robux_no_friends_prompt">No friends yet. Search any Roblox username above to send Robux.</string>
+
+    <!-- New Home Plus, Moments, Fingerprint Purchase, Interactive Avatar -->
+    <string name="tab_plus">Plus</string>
+    <string name="nav_moments">Moments</string>
+    <string name="plus_spawn_title">Spawn effects are here</string>
+    <string name="plus_spawn_subtitle">Explore the new spawn effects, save up to 20%, and enjoy other benefits.</string>
+    <string name="plus_exclusive">Plus exclusive</string>
+    <string name="subscribe_to_plus">Subscribe to Plus</string>
+    <string name="popular_with_plus">Popular with Plus</string>
+    <string name="charts_top_playing">Top Playing Now</string>
+    <string name="charts_top_playing_sub">Results for all devices and locations</string>
+
+    <string name="moments_title">Moments</string>
+    <string name="moments_trending">Trending</string>
+    <string name="moments_following">Following</string>
+    <string name="moments_share_first">Share your first Moment</string>
+    <string name="moments_share_sub">Create a Moment from your captures</string>
+    <string name="action_play">Play</string>
+    <string name="create_moment_title">Create a Moment</string>
+    <string name="action_continue">Continue</string>
+
+    <string name="google_play_brand">Google Play</string>
+    <string name="one_tap_buy">1-tap buy</string>
+    <string name="one_tap_buy_hint">Tap \"1-tap buy\" to complete your purchase.</string>
+    <string name="payment_methods_title">Payment methods</string>
+    <string name="purchase_not_completed">This purchase was not completed.</string>
+    <string name="fingerprint_verify_title">Verify with fingerprint</string>
+    <string name="fingerprint_touch_sensor">Touch and hold the fingerprint sensor to confirm purchase</string>
+    <string name="fingerprint_scanning">Hold steady to verify…</string>
+    <string name="fingerprint_verified">Payment completed</string>
+
+    <string name="avatar_buy_item_title">Buy Item</string>
+    <string name="avatar_insufficient_robux">Not enough Robux. Buy more Robux to unlock this item.</string>
+    <string name="avatar_share_to_moments">Share your avatar to Moments</string>
+    <string name="avatar_your_profile">Your profile</string>
+    <string name="action_wear">Wear</string>
+    <string name="action_remove">Remove</string>
+    <string name="action_details">Details</string>
+    <string name="cat_animations">Animations</string>
+    <string name="explore_styles">Explore Styles</string>
+
+    <!-- Google Auth Gate & Global Access Key System -->
+    <string name="loading_studio_title">Avatar &amp; Catalog Studio</string>
+    <string name="non_official_disclaimer">Independent companion studio — not an official Roblox Corporation application.</string>
+    <string name="auth_google_title">Private Studio Access</string>
+    <string name="auth_google_subtitle">Sign in with Google to verify your identity, sync your saved outfits and inventory, and unlock protected studio features.</string>
+    <string name="auth_google_button">Sign in with Google</string>
+    <string name="auth_sign_out">Sign out</string>
+    <string name="access_gate_title">License &amp; Security Gate</string>
+    <string name="access_gate_subtitle">Enter a valid access key or connect when global Keyless access is enabled.</string>
+    <string name="access_key_hint">Enter access key</string>
+    <string name="access_activate_button">Activate Key</string>
+    <string name="access_keyless_badge">KEYLESS MODE ACTIVE</string>
+    <string name="access_keyless_enter">Continue with Keyless Access</string>
+    <string name="owner_console_title">Owner Security Console</string>
+    <string name="owner_keyless_toggle">Global Keyless Access</string>
+    <string name="owner_public_reg_toggle">Allow Public Access</string>
+    <string name="owner_maintenance_toggle">Maintenance Mode</string>
+    <string name="owner_generate_key">Generate Key</string>
+    <string name="owner_tab_keys">Keys</string>
+    <string name="owner_tab_devices">Users &amp; Devices</string>
+    <string name="owner_tab_access_logs">Access Logs</string>
+    <string name="owner_tab_transactions">Transactions</string>
+    <string name="owner_tab_security">Security</string>
+
+    <!-- Roblox Public Profile Connect Screen -->
+    <string name="roblox_sign_in_title">Connect Roblox Profile</string>
+    <string name="roblox_identifier_label">Public Roblox username</string>
+    <string name="roblox_profile_notice">Public profile lookup only — Roblox passwords and session cookies are never collected or stored.</string>
+    <string name="roblox_forgot_username">How does profile sync work?</string>
+    <string name="roblox_or_divider">OR</string>
+    <string name="roblox_use_quick_lookup">Lookup public avatar</string>
+    <string name="roblox_confirm_profile_label">Confirm Public Roblox Profile</string>
+    <string name="roblox_sign_in_confirm">Connect Profile</string>
+
+    <!-- 3D Avatar, Global Catalog, Inventory & Emotes -->
+    <string name="avatar_3d_reset_cam">Reset</string>
+    <string name="avatar_3d_zoom_in">Zoom in</string>
+    <string name="avatar_3d_zoom_out">Zoom out</string>
+    <string name="avatar_3d_rotate_hint">Drag 3D avatar to orbit · Pinch to zoom</string>
+    <string name="seg_inventory">Inventory</string>
+    <string name="seg_emotes">Emotes</string>
+    <string name="catalog_search_hint">Search global catalog, creator, or ID…</string>
+    <string name="catalog_sort_label">Sort</string>
+    <string name="catalog_buy_roblox_title">Complete Purchase on Roblox.com</string>
+    <string name="catalog_buy_roblox_body">Third-party apps cannot spend real Robux directly. Open %1$s on the official Roblox marketplace to purchase it with your account.</string>
+    <string name="catalog_open_roblox">Open Roblox.com</string>
+    <string name="inventory_sync_roblox">Sync Public Worn Items</string>
+    <string name="inventory_empty_hint">Claim free items, run Emotes, or sync a public Roblox profile to build your wardrobe.</string>
+    <string name="action_claim_free">Claim Free &amp; Wear</string>
+    <string name="action_equip">Equip</string>
+    <string name="action_unequip">Unequip</string>
+    <string name="action_replay">Replay</string>
+    <string name="action_stop">Stop</string>
+
+    <!-- Moments ExoPlayer & Publishing -->
+    <string name="moments_caught_up">You\'re all caught up</string>
+    <string name="moments_caught_up_sub">You\'ve watched all loaded Moments.</string>
+    <string name="moments_refresh">Refresh Feed</string>
+    <string name="moments_pick_video">Pick Video from Device</string>
+    <string name="moments_video_url_hint">Or paste HTTPS video URL (.mp4 / .m3u8)</string>
+    <string name="moments_publish">Publish Moment</string>
+    <string name="moments_report">Report</string>
+</resources>

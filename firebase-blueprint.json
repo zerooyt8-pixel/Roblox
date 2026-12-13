@@ -1,0 +1,312 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Verified owner administrator record unlocked globally with the SHA-256 owner key digest.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "keyDigest": { "type": "string" },
+        "deviceModel": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "keyDigest", "deviceModel", "createdAt"]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Global platform configuration controlling Keyless access, registration, maintenance mode, and admin UIDs.",
+      "type": "object",
+      "properties": {
+        "keylessEnabled": { "type": "boolean" },
+        "allowPublicRegistration": { "type": "boolean" },
+        "maintenanceMode": { "type": "boolean" },
+        "ownerUid": { "type": "string" },
+        "adminUids": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["keylessEnabled", "ownerUid", "adminUids", "updatedAt"]
+    },
+    "AccessKey": {
+      "title": "AccessKey",
+      "description": "Time-limited or lifetime access license key stored by SHA-256 hash ID.",
+      "type": "object",
+      "properties": {
+        "tier": {
+          "type": "string",
+          "enum": ["12hours", "24hours", "3days", "7days", "15days", "30days", "Lifetime"]
+        },
+        "durationMillis": { "type": "integer" },
+        "keyHint": { "type": "string" },
+        "createdByUid": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "observerUids": { "type": "array" },
+        "redeemedByUid": { "type": "string" },
+        "redeemedDeviceId": { "type": "string" },
+        "redeemedDeviceModel": { "type": "string" },
+        "maxUses": { "type": "integer" },
+        "useCount": { "type": "integer" },
+        "revoked": { "type": "boolean" },
+        "expiresAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "tier", "durationMillis", "createdByUid", "ownerUid", "observerUids",
+        "maxUses", "useCount", "revoked", "expiresAt", "createdAt", "updatedAt"
+      ]
+    },
+    "DeviceActivation": {
+      "title": "DeviceActivation",
+      "description": "Tracks each connected user device, active license tier, expiry, and security integrity status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "observerUids": { "type": "array" },
+        "deviceId": { "type": "string" },
+        "deviceModel": { "type": "string" },
+        "manufacturer": { "type": "string" },
+        "androidVersion": { "type": "string" },
+        "appSignatureSha256": { "type": "string" },
+        "keyId": { "type": "string" },
+        "tier": {
+          "type": "string",
+          "enum": ["Keyless", "12hours", "24hours", "3days", "7days", "15days", "30days", "Lifetime", "Owner"]
+        },
+        "active": { "type": "boolean" },
+        "tamperFlagged": { "type": "boolean" },
+        "tamperSummary": { "type": "string" },
+        "expiresAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "ownerUid", "observerUids", "deviceId", "deviceModel", "manufacturer",
+        "androidVersion", "appSignatureSha256", "keyId", "tier", "active",
+        "tamperFlagged", "tamperSummary", "expiresAtMillis", "createdAt", "updatedAt"
+      ]
+    },
+    "SecurityEvent": {
+      "title": "SecurityEvent",
+      "description": "Tamper, debugger, hook, or invalid key attempt reported to the owner console.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "observerUids": { "type": "array" },
+        "deviceId": { "type": "string" },
+        "deviceModel": { "type": "string" },
+        "severity": { "type": "string", "enum": ["INFO", "WARNING", "CRITICAL"] },
+        "eventType": { "type": "string" },
+        "details": { "type": "string" },
+        "acknowledged": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "ownerUid", "observerUids", "deviceId", "deviceModel",
+        "severity", "eventType", "details", "acknowledged", "createdAt"
+      ]
+    },
+    "AccessLog": {
+      "title": "AccessLog",
+      "description": "Immutable authentication and key-redemption audit log visible to the owner.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "observerUids": { "type": "array" },
+        "deviceId": { "type": "string" },
+        "deviceModel": { "type": "string" },
+        "action": { "type": "string" },
+        "details": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "userEmail", "ownerUid", "observerUids",
+        "deviceId", "deviceModel", "action", "details", "createdAt"
+      ]
+    },
+    "TransactionLog": {
+      "title": "TransactionLog",
+      "description": "Catalog acquisition & external official Roblox checkout audit record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "observerUids": { "type": "array" },
+        "itemId": { "type": "integer" },
+        "itemName": { "type": "string" },
+        "itemType": { "type": "string" },
+        "priceText": { "type": "string" },
+        "status": { "type": "string" },
+        "externalUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "ownerUid", "observerUids", "itemId", "itemName",
+        "itemType", "priceText", "status", "externalUrl", "createdAt"
+      ]
+    },
+    "RobloxProfile": {
+      "title": "RobloxProfile",
+      "description": "User-scoped saved Roblox profile metadata.",
+      "type": "object",
+      "properties": {
+        "robloxUserId": { "type": "integer" },
+        "username": { "type": "string" },
+        "displayName": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "fullAvatarUrl": { "type": "string" },
+        "verified": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "robloxUserId", "username", "displayName", "avatarUrl",
+        "fullAvatarUrl", "verified", "active", "createdAt", "updatedAt"
+      ]
+    },
+    "InventoryItem": {
+      "title": "InventoryItem",
+      "description": "User-owned or free-claimed avatar item or emote in Firestore inventory.",
+      "type": "object",
+      "properties": {
+        "assetId": { "type": "integer" },
+        "name": { "type": "string" },
+        "creatorName": { "type": "string" },
+        "category": { "type": "string" },
+        "itemType": { "type": "string" },
+        "priceText": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "ownershipSource": { "type": "string", "enum": ["FREE_CLAIM", "ROBLOX_SYNC", "STARTER"] },
+        "equipped": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "assetId", "name", "creatorName", "category", "itemType",
+        "priceText", "imageUrl", "ownershipSource", "equipped", "createdAt", "updatedAt"
+      ]
+    },
+    "SavedOutfit": {
+      "title": "SavedOutfit",
+      "description": "User-saved 3D avatar loadout preset.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "bodyStyle": { "type": "string" },
+        "animationKey": { "type": "string" },
+        "spawnEffectKey": { "type": "string" },
+        "wornItemIds": { "type": "array" },
+        "previewAvatarUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name", "bodyStyle", "animationKey", "spawnEffectKey",
+        "wornItemIds", "previewAvatarUrl", "createdAt", "updatedAt"
+      ]
+    },
+    "FollowingCreator": {
+      "title": "FollowingCreator",
+      "description": "Followed Moments creator record for Following feed filtering.",
+      "type": "object",
+      "properties": {
+        "creatorKey": { "type": "string" },
+        "creatorName": { "type": "string" },
+        "creatorHandle": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["creatorKey", "creatorName", "creatorHandle", "avatarUrl", "createdAt"]
+    },
+    "Moment": {
+      "title": "Moment",
+      "description": "Short-form video Moment with real playback URL, creator metadata, and engagement counters.",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorHandle": { "type": "string" },
+        "authorAvatarUrl": { "type": "string" },
+        "creatorKey": { "type": "string" },
+        "title": { "type": "string" },
+        "caption": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "sourceType": { "type": "string", "enum": ["URL", "DEVICE_PICKER", "CURATED"] },
+        "durationMs": { "type": "integer" },
+        "reactionCount": { "type": "integer" },
+        "commentCount": { "type": "integer" },
+        "shareCount": { "type": "integer" },
+        "viewCount": { "type": "integer" },
+        "trendingScore": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "authorUid", "authorName", "authorHandle", "authorAvatarUrl", "creatorKey",
+        "title", "caption", "videoUrl", "thumbnailUrl", "sourceType", "durationMs",
+        "reactionCount", "commentCount", "shareCount", "viewCount", "trendingScore",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "MomentReaction": {
+      "title": "MomentReaction",
+      "description": "User reaction on a Moment.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "emoji": { "type": "string", "enum": ["FIRE", "HEART", "STAR"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "emoji", "createdAt"]
+    },
+    "MomentComment": {
+      "title": "MomentComment",
+      "description": "User comment on a Moment.",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorAvatarUrl": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUid", "authorName", "authorAvatarUrl", "text", "createdAt"]
+    },
+    "MomentReport": {
+      "title": "MomentReport",
+      "description": "Abuse report submitted against a Moment.",
+      "type": "object",
+      "properties": {
+        "reporterUid": { "type": "string" },
+        "momentId": { "type": "string" },
+        "reason": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "observerUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterUid", "momentId", "reason", "ownerUid", "observerUids", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": { "schema": { "$ref": "#/entities/AdminRecord" } },
+    "/app_config/{configId}": { "schema": { "$ref": "#/entities/AppConfig" } },
+    "/access_keys/{keyId}": { "schema": { "$ref": "#/entities/AccessKey" } },
+    "/device_activations/{activationId}": { "schema": { "$ref": "#/entities/DeviceActivation" } },
+    "/security_events/{eventId}": { "schema": { "$ref": "#/entities/SecurityEvent" } },
+    "/access_logs/{logId}": { "schema": { "$ref": "#/entities/AccessLog" } },
+    "/transaction_logs/{txId}": { "schema": { "$ref": "#/entities/TransactionLog" } },
+    "/users/{userId}/roblox_profiles/{profileId}": { "schema": { "$ref": "#/entities/RobloxProfile" } },
+    "/users/{userId}/inventory/{itemId}": { "schema": { "$ref": "#/entities/InventoryItem" } },
+    "/users/{userId}/outfits/{outfitId}": { "schema": { "$ref": "#/entities/SavedOutfit" } },
+    "/users/{userId}/following/{creatorKey}": { "schema": { "$ref": "#/entities/FollowingCreator" } },
+    "/moments/{momentId}": { "schema": { "$ref": "#/entities/Moment" } },
+    "/moments/{momentId}/reactions/{userId}": { "schema": { "$ref": "#/entities/MomentReaction" } },
+    "/moments/{momentId}/comments/{commentId}": { "schema": { "$ref": "#/entities/MomentComment" } },
+    "/moment_reports/{reportId}": { "schema": { "$ref": "#/entities/MomentReport" } }
+  }
+}

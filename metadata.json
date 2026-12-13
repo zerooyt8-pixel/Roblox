@@ -1,0 +1,8 @@
+{
+  "name": "Roblox",
+  "description": "Faithful recreation of the Roblox home screen and navigation drawer from the provided screenshots.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

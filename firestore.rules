@@ -1,0 +1,688 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Default-Deny Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HELPERS ---
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null; }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isTokenBootstrappedAdmin() {
+      return isSignedIn() &&
+        ('email_verified' in request.auth.token) &&
+        request.auth.token.email_verified == true &&
+        ('email' in request.auth.token) &&
+        request.auth.token.email == 'johnangac21@gmail.com';
+    }
+
+    function isAdmin() {
+      return isTokenBootstrappedAdmin() ||
+        (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidObserverList(listVal) {
+      return listVal is list &&
+        listVal.size() <= 10 &&
+        (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() <= 128));
+    }
+
+    function isOwnerKeyDigest(digest) {
+      return digest is string &&
+        digest == 'baeff8258e375fd8c56d70a98fb42e55c550ae422be6194a9f7369de50fb95e8';
+    }
+
+    // --- VALIDATION BLUEPRINTS ---
+    function isValidAdminRecord(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        isOwnerKeyDigest(data.keyDigest) &&
+        data.deviceModel is string && data.deviceModel.size() >= 1 && data.deviceModel.size() <= 128 &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidAppConfig(data) {
+      return data.keylessEnabled is bool &&
+        (!('allowPublicRegistration' in data) || data.allowPublicRegistration is bool) &&
+        (!('maintenanceMode' in data) || data.maintenanceMode is bool) &&
+        data.ownerUid is string && data.ownerUid.size() <= 128 &&
+        isValidObserverList(data.adminUids) &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAccessKey(data) {
+      return data.tier in ['12hours', '24hours', '3days', '7days', '15days', '30days', 'Lifetime'] &&
+        data.durationMillis is int && data.durationMillis >= 0 && data.durationMillis <= 31536000000 &&
+        (!('keyHint' in data) || (data.keyHint is string && data.keyHint.size() <= 32)) &&
+        data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+        data.ownerUid is string && data.ownerUid.size() <= 128 &&
+        isValidObserverList(data.observerUids) &&
+        (!('redeemedByUid' in data) || (data.redeemedByUid is string && data.redeemedByUid.size() <= 128)) &&
+        (!('redeemedDeviceId' in data) || (data.redeemedDeviceId is string && data.redeemedDeviceId.size() <= 128)) &&
+        (!('redeemedDeviceModel' in data) || (data.redeemedDeviceModel is string && data.redeemedDeviceModel.size() <= 128)) &&
+        data.maxUses is int && data.maxUses >= 1 && data.maxUses <= 50 &&
+        data.useCount is int && data.useCount >= 0 && data.useCount <= data.maxUses &&
+        data.revoked is bool &&
+        data.expiresAt is int && data.expiresAt >= 0 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDeviceActivation(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.ownerUid is string && data.ownerUid.size() <= 128 &&
+        isValidObserverList(data.observerUids) &&
+        data.deviceId is string && data.deviceId.size() >= 2 && data.deviceId.size() <= 128 &&
+        data.deviceModel is string && data.deviceModel.size() >= 1 && data.deviceModel.size() <= 128 &&
+        data.manufacturer is string && data.manufacturer.size() >= 1 && data.manufacturer.size() <= 64 &&
+        data.androidVersion is string && data.androidVersion.size() >= 1 && data.androidVersion.size() <= 32 &&
+        data.appSignatureSha256 is string && data.appSignatureSha256.size() >= 1 && data.appSignatureSha256.size() <= 128 &&
+        data.keyId is string && data.keyId.size() >= 1 && data.keyId.size() <= 128 &&
+        data.tier in ['Keyless', '12hours', '24hours', '3days', '7days', '15days', '30days', 'Lifetime', 'Owner'] &&
+        data.active is bool &&
+        data.tamperFlagged is bool &&
+        data.tamperSummary is string && data.tamperSummary.size() <= 300 &&
+        data.expiresAtMillis is int && data.expiresAtMillis >= 0 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSecurityEvent(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.ownerUid is string && data.ownerUid.size() <= 128 &&
+        isValidObserverList(data.observerUids) &&
+        data.deviceId is string && data.deviceId.size() >= 2 && data.deviceId.size() <= 128 &&
+        data.deviceModel is string && data.deviceModel.size() >= 1 && data.deviceModel.size() <= 128 &&
+        data.severity in ['INFO', 'WARNING', 'CRITICAL'] &&
+        data.eventType is string && data.eventType.size() >= 1 && data.eventType.size() <= 64 &&
+        data.details is string && data.details.size() >= 1 && data.details.size() <= 500 &&
+        data.acknowledged is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidAccessLog(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.userEmail is string && data.userEmail.size() <= 128 &&
+        data.ownerUid is string && data.ownerUid.size() <= 128 &&
+        isValidObserverList(data.observerUids) &&
+        data.deviceId is string && data.deviceId.size() >= 1 && data.deviceId.size() <= 128 &&
+        data.deviceModel is string && data.deviceModel.size() >= 1 && data.deviceModel.size() <= 128 &&
+        data.action in [
+          'AUTH_SIGN_IN', 'KEY_REDEEM', 'KEYLESS_ENTER', 'OWNER_UNLOCK',
+          'SIGN_OUT', 'KEY_FAILED', 'ACCESS_DENIED', 'KEY_CREATED', 'KEY_REVOKED'
+        ] &&
+        data.details is string && data.details.size() >= 1 && data.details.size() <= 300 &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidTransactionLog(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.ownerUid is string && data.ownerUid.size() <= 128 &&
+        isValidObserverList(data.observerUids) &&
+        data.itemId is int && data.itemId >= 0 &&
+        data.itemName is string && data.itemName.size() >= 1 && data.itemName.size() <= 120 &&
+        data.itemType is string && data.itemType.size() >= 1 && data.itemType.size() <= 48 &&
+        data.priceText is string && data.priceText.size() >= 1 && data.priceText.size() <= 40 &&
+        data.status in ['EXTERNAL_CHECKOUT_OPENED', 'FREE_CLAIMED', 'SYNCED_OWNED', 'EQUIPPED'] &&
+        data.externalUrl is string && data.externalUrl.size() <= 300 &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidRobloxProfile(data) {
+      return data.robloxUserId is int && data.robloxUserId >= 0 &&
+        data.username is string && data.username.size() >= 1 && data.username.size() <= 50 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+        data.avatarUrl is string && data.avatarUrl.size() <= 600 &&
+        data.fullAvatarUrl is string && data.fullAvatarUrl.size() <= 600 &&
+        data.verified is bool &&
+        data.active is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidInventoryItem(data) {
+      return data.assetId is int && data.assetId >= 0 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.creatorName is string && data.creatorName.size() >= 1 && data.creatorName.size() <= 80 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 48 &&
+        data.itemType is string && data.itemType.size() >= 1 && data.itemType.size() <= 48 &&
+        data.priceText is string && data.priceText.size() >= 1 && data.priceText.size() <= 40 &&
+        data.imageUrl is string && data.imageUrl.size() <= 600 &&
+        data.ownershipSource in ['FREE_CLAIM', 'ROBLOX_SYNC', 'STARTER'] &&
+        data.equipped is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSavedOutfit(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+        data.bodyStyle is string && data.bodyStyle.size() >= 1 && data.bodyStyle.size() <= 32 &&
+        data.animationKey is string && data.animationKey.size() >= 1 && data.animationKey.size() <= 32 &&
+        data.spawnEffectKey is string && data.spawnEffectKey.size() >= 1 && data.spawnEffectKey.size() <= 32 &&
+        data.wornItemIds is list && data.wornItemIds.size() <= 50 &&
+        data.previewAvatarUrl is string && data.previewAvatarUrl.size() <= 600 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidFollowingCreator(data) {
+      return data.creatorKey is string && data.creatorKey.size() >= 1 && data.creatorKey.size() <= 80 &&
+        data.creatorName is string && data.creatorName.size() >= 1 && data.creatorName.size() <= 80 &&
+        data.creatorHandle is string && data.creatorHandle.size() >= 1 && data.creatorHandle.size() <= 80 &&
+        data.avatarUrl is string && data.avatarUrl.size() <= 600 &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidMoment(data) {
+      return data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128 &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60 &&
+        data.authorHandle is string && data.authorHandle.size() >= 1 && data.authorHandle.size() <= 60 &&
+        data.authorAvatarUrl is string && data.authorAvatarUrl.size() <= 600 &&
+        data.creatorKey is string && data.creatorKey.size() >= 1 && data.creatorKey.size() <= 80 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+        data.caption is string && data.caption.size() <= 400 &&
+        data.videoUrl is string && data.videoUrl.size() >= 8 && data.videoUrl.size() <= 800 &&
+        (data.videoUrl.matches('^https://.*') || data.videoUrl.matches('^content://.*')) &&
+        data.thumbnailUrl is string && data.thumbnailUrl.size() <= 600 &&
+        data.sourceType in ['URL', 'DEVICE_PICKER', 'CURATED'] &&
+        data.durationMs is int && data.durationMs >= 0 &&
+        data.reactionCount is int && data.reactionCount >= 0 &&
+        data.commentCount is int && data.commentCount >= 0 &&
+        data.shareCount is int && data.shareCount >= 0 &&
+        data.viewCount is int && data.viewCount >= 0 &&
+        data.trendingScore is int && data.trendingScore >= 0 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMomentReaction(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.emoji in ['FIRE', 'HEART', 'STAR'] &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidMomentComment(data) {
+      return data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128 &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60 &&
+        data.authorAvatarUrl is string && data.authorAvatarUrl.size() <= 600 &&
+        data.text is string && data.text.size() >= 1 && data.text.size() <= 300 &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidMomentReport(data) {
+      return data.reporterUid is string && data.reporterUid.size() >= 1 && data.reporterUid.size() <= 128 &&
+        data.momentId is string && data.momentId.size() >= 1 && data.momentId.size() <= 128 &&
+        data.reason is string && data.reason.size() >= 1 && data.reason.size() <= 200 &&
+        data.ownerUid is string && data.ownerUid.size() <= 128 &&
+        isValidObserverList(data.observerUids) &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    // --- COLLECTIONS ---
+
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll(['userId', 'keyDigest', 'deviceModel', 'createdAt']) &&
+        incoming().keys().hasOnly(['userId', 'keyDigest', 'deviceModel', 'createdAt']) &&
+        isValidAdminRecord(incoming());
+      allow update: if false;
+      allow delete: if isTokenBootstrappedAdmin() && isValidId(userId);
+    }
+
+    match /app_config/{configId} {
+      allow get: if isSignedIn() && configId == 'global';
+      allow list: if false;
+      allow create: if isSignedIn() &&
+        configId == 'global' &&
+        isAdmin() &&
+        incoming().keys().hasAll(['keylessEnabled', 'ownerUid', 'adminUids', 'updatedAt']) &&
+        incoming().keys().hasOnly([
+          'keylessEnabled', 'allowPublicRegistration', 'maintenanceMode',
+          'ownerUid', 'adminUids', 'updatedAt'
+        ]) &&
+        isValidAppConfig(incoming());
+      allow update: if isSignedIn() &&
+        configId == 'global' &&
+        isAdmin() &&
+        isValidAppConfig(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'keylessEnabled', 'allowPublicRegistration', 'maintenanceMode',
+          'ownerUid', 'adminUids', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /access_keys/{keyId} {
+      allow get: if isSignedIn() && isValidId(keyId);
+      allow list: if isSignedIn() && (
+        isTokenBootstrappedAdmin() ||
+        resource.data.createdByUid == request.auth.uid ||
+        resource.data.ownerUid == request.auth.uid ||
+        ('redeemedByUid' in resource.data && resource.data.redeemedByUid == request.auth.uid) ||
+        request.auth.uid in resource.data.observerUids
+      );
+      allow create: if isSignedIn() &&
+        isValidId(keyId) &&
+        isAdmin() &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().useCount == 0 &&
+        incoming().revoked == false &&
+        incoming().keys().hasAll([
+          'tier', 'durationMillis', 'createdByUid', 'ownerUid', 'observerUids',
+          'maxUses', 'useCount', 'revoked', 'expiresAt', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'tier', 'durationMillis', 'keyHint', 'createdByUid', 'ownerUid', 'observerUids',
+          'redeemedByUid', 'redeemedDeviceId', 'redeemedDeviceModel',
+          'maxUses', 'useCount', 'revoked', 'expiresAt', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidAccessKey(incoming());
+      allow update: if isSignedIn() &&
+        isValidId(keyId) &&
+        isValidAccessKey(incoming()) &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().tier == existing().tier &&
+        incoming().durationMillis == existing().durationMillis &&
+        incoming().maxUses == existing().maxUses &&
+        (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'revoked', 'keyHint', 'ownerUid', 'observerUids', 'redeemedByUid',
+            'redeemedDeviceId', 'redeemedDeviceModel', 'useCount', 'expiresAt', 'updatedAt'
+          ])) ||
+          (
+            existing().revoked == false &&
+            incoming().revoked == existing().revoked &&
+            incoming().ownerUid == existing().ownerUid &&
+            incoming().observerUids == existing().observerUids &&
+            incoming().redeemedByUid == request.auth.uid &&
+            incoming().redeemedDeviceId is string && incoming().redeemedDeviceId.size() >= 2 &&
+            (
+              !('redeemedByUid' in existing()) ||
+              existing().redeemedByUid == '' ||
+              (existing().redeemedByUid == request.auth.uid && existing().redeemedDeviceId == incoming().redeemedDeviceId)
+            ) &&
+            incoming().useCount >= existing().useCount &&
+            incoming().useCount <= existing().maxUses &&
+            (
+              (existing().durationMillis == 0 && incoming().expiresAt == 0) ||
+              (existing().durationMillis > 0 && incoming().expiresAt <= (request.time.toMillis() + existing().durationMillis + 120000))
+            ) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'redeemedByUid', 'redeemedDeviceId', 'redeemedDeviceModel', 'useCount', 'expiresAt', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(keyId);
+    }
+
+    match /device_activations/{activationId} {
+      allow get: if isSignedIn() && isValidId(activationId) && (
+        existing().userId == request.auth.uid ||
+        existing().ownerUid == request.auth.uid ||
+        request.auth.uid in existing().observerUids ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        isTokenBootstrappedAdmin() ||
+        resource.data.userId == request.auth.uid ||
+        resource.data.ownerUid == request.auth.uid ||
+        request.auth.uid in resource.data.observerUids
+      );
+      allow create: if isSignedIn() &&
+        isValidId(activationId) &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll([
+          'userId', 'ownerUid', 'observerUids', 'deviceId', 'deviceModel',
+          'manufacturer', 'androidVersion', 'appSignatureSha256', 'keyId',
+          'tier', 'active', 'tamperFlagged', 'tamperSummary', 'expiresAtMillis',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'ownerUid', 'observerUids', 'deviceId', 'deviceModel',
+          'manufacturer', 'androidVersion', 'appSignatureSha256', 'keyId',
+          'tier', 'active', 'tamperFlagged', 'tamperSummary', 'expiresAtMillis',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidDeviceActivation(incoming());
+      allow update: if isSignedIn() &&
+        isValidId(activationId) &&
+        isValidDeviceActivation(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().deviceId == existing().deviceId &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'active', 'ownerUid', 'observerUids', 'keyId', 'tier', 'tamperFlagged',
+            'tamperSummary', 'expiresAtMillis', 'updatedAt'
+          ])) ||
+          (existing().userId == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly([
+            'ownerUid', 'observerUids', 'deviceModel', 'manufacturer', 'androidVersion',
+            'appSignatureSha256', 'keyId', 'tier', 'active', 'tamperFlagged',
+            'tamperSummary', 'expiresAtMillis', 'updatedAt'
+          ]))
+        );
+      allow delete: if isValidId(activationId) && (isAdmin() || (isSignedIn() && existing().userId == request.auth.uid));
+    }
+
+    match /security_events/{eventId} {
+      allow get: if isSignedIn() && isValidId(eventId) && (
+        existing().userId == request.auth.uid ||
+        existing().ownerUid == request.auth.uid ||
+        request.auth.uid in existing().observerUids ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        isTokenBootstrappedAdmin() ||
+        resource.data.userId == request.auth.uid ||
+        resource.data.ownerUid == request.auth.uid ||
+        request.auth.uid in resource.data.observerUids
+      );
+      allow create: if isSignedIn() &&
+        isValidId(eventId) &&
+        incoming().userId == request.auth.uid &&
+        incoming().acknowledged == false &&
+        incoming().keys().hasAll([
+          'userId', 'ownerUid', 'observerUids', 'deviceId', 'deviceModel',
+          'severity', 'eventType', 'details', 'acknowledged', 'createdAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'ownerUid', 'observerUids', 'deviceId', 'deviceModel',
+          'severity', 'eventType', 'details', 'acknowledged', 'createdAt'
+        ]) &&
+        isValidSecurityEvent(incoming());
+      allow update: if isSignedIn() &&
+        isValidId(eventId) &&
+        isAdmin() &&
+        isValidSecurityEvent(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['acknowledged', 'ownerUid', 'observerUids']);
+      allow delete: if isAdmin() && isValidId(eventId);
+    }
+
+    match /access_logs/{logId} {
+      allow get: if isSignedIn() && isValidId(logId) && (
+        existing().userId == request.auth.uid ||
+        existing().ownerUid == request.auth.uid ||
+        request.auth.uid in existing().observerUids ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        isTokenBootstrappedAdmin() ||
+        resource.data.userId == request.auth.uid ||
+        resource.data.ownerUid == request.auth.uid ||
+        request.auth.uid in resource.data.observerUids
+      );
+      allow create: if isSignedIn() &&
+        isValidId(logId) &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll([
+          'userId', 'userEmail', 'ownerUid', 'observerUids',
+          'deviceId', 'deviceModel', 'action', 'details', 'createdAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'userEmail', 'ownerUid', 'observerUids',
+          'deviceId', 'deviceModel', 'action', 'details', 'createdAt'
+        ]) &&
+        isValidAccessLog(incoming());
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(logId);
+    }
+
+    match /transaction_logs/{txId} {
+      allow get: if isSignedIn() && isValidId(txId) && (
+        existing().userId == request.auth.uid ||
+        existing().ownerUid == request.auth.uid ||
+        request.auth.uid in existing().observerUids ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        isTokenBootstrappedAdmin() ||
+        resource.data.userId == request.auth.uid ||
+        resource.data.ownerUid == request.auth.uid ||
+        request.auth.uid in resource.data.observerUids
+      );
+      allow create: if isSignedIn() &&
+        isValidId(txId) &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll([
+          'userId', 'ownerUid', 'observerUids', 'itemId', 'itemName',
+          'itemType', 'priceText', 'status', 'externalUrl', 'createdAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'ownerUid', 'observerUids', 'itemId', 'itemName',
+          'itemType', 'priceText', 'status', 'externalUrl', 'createdAt'
+        ]) &&
+        isValidTransactionLog(incoming());
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(txId);
+    }
+
+    match /moments/{momentId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() &&
+        isValidId(momentId) &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().reactionCount == 0 &&
+        incoming().commentCount == 0 &&
+        incoming().shareCount == 0 &&
+        incoming().viewCount == 0 &&
+        incoming().keys().hasAll([
+          'authorUid', 'authorName', 'authorHandle', 'authorAvatarUrl', 'creatorKey',
+          'title', 'caption', 'videoUrl', 'thumbnailUrl', 'sourceType', 'durationMs',
+          'reactionCount', 'commentCount', 'shareCount', 'viewCount', 'trendingScore',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'authorUid', 'authorName', 'authorHandle', 'authorAvatarUrl', 'creatorKey',
+          'title', 'caption', 'videoUrl', 'thumbnailUrl', 'sourceType', 'durationMs',
+          'reactionCount', 'commentCount', 'shareCount', 'viewCount', 'trendingScore',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidMoment(incoming());
+      allow update: if isSignedIn() &&
+        isValidId(momentId) &&
+        isValidMoment(incoming()) &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().videoUrl == existing().videoUrl &&
+        incoming().sourceType == existing().sourceType &&
+        (
+          (
+            (existing().authorUid == request.auth.uid || isAdmin()) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'caption', 'thumbnailUrl', 'updatedAt'
+            ])
+          ) ||
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'reactionCount', 'commentCount', 'shareCount', 'viewCount', 'trendingScore', 'updatedAt'
+            ]) &&
+            incoming().reactionCount >= existing().reactionCount - 1 &&
+            incoming().reactionCount <= existing().reactionCount + 1 &&
+            incoming().commentCount >= existing().commentCount - 1 &&
+            incoming().commentCount <= existing().commentCount + 1 &&
+            incoming().shareCount >= existing().shareCount &&
+            incoming().shareCount <= existing().shareCount + 1 &&
+            incoming().viewCount >= existing().viewCount &&
+            incoming().viewCount <= existing().viewCount + 1
+          )
+        );
+      allow delete: if isSignedIn() && isValidId(momentId) && (existing().authorUid == request.auth.uid || isAdmin());
+
+      match /reactions/{userId} {
+        allow get, list: if isSignedIn();
+        allow create, update: if isSignedIn() &&
+          isValidId(momentId) &&
+          isValidId(userId) &&
+          request.auth.uid == userId &&
+          incoming().userId == request.auth.uid &&
+          incoming().keys().hasAll(['userId', 'emoji', 'createdAt']) &&
+          incoming().keys().hasOnly(['userId', 'emoji', 'createdAt']) &&
+          isValidMomentReaction(incoming());
+        allow delete: if isSignedIn() && isValidId(momentId) && isValidId(userId) && request.auth.uid == userId;
+      }
+
+      match /comments/{commentId} {
+        allow get, list: if isSignedIn();
+        allow create: if isSignedIn() &&
+          isValidId(momentId) &&
+          isValidId(commentId) &&
+          incoming().authorUid == request.auth.uid &&
+          incoming().keys().hasAll(['authorUid', 'authorName', 'authorAvatarUrl', 'text', 'createdAt']) &&
+          incoming().keys().hasOnly(['authorUid', 'authorName', 'authorAvatarUrl', 'text', 'createdAt']) &&
+          isValidMomentComment(incoming());
+        allow update: if false;
+        allow delete: if isSignedIn() &&
+          isValidId(momentId) &&
+          isValidId(commentId) &&
+          (existing().authorUid == request.auth.uid || isAdmin());
+      }
+    }
+
+    match /moment_reports/{reportId} {
+      allow get: if isSignedIn() && isValidId(reportId) && (
+        existing().reporterUid == request.auth.uid ||
+        existing().ownerUid == request.auth.uid ||
+        request.auth.uid in existing().observerUids ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        isTokenBootstrappedAdmin() ||
+        resource.data.reporterUid == request.auth.uid ||
+        resource.data.ownerUid == request.auth.uid ||
+        request.auth.uid in resource.data.observerUids
+      );
+      allow create: if isSignedIn() &&
+        isValidId(reportId) &&
+        incoming().reporterUid == request.auth.uid &&
+        incoming().keys().hasAll(['reporterUid', 'momentId', 'reason', 'ownerUid', 'observerUids', 'createdAt']) &&
+        incoming().keys().hasOnly(['reporterUid', 'momentId', 'reason', 'ownerUid', 'observerUids', 'createdAt']) &&
+        isValidMomentReport(incoming());
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(reportId);
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+      allow create, update, delete: if false;
+
+      match /roblox_profiles/{profileId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(profileId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+        allow create: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidId(profileId) &&
+          request.auth.uid == userId &&
+          incoming().keys().hasAll([
+            'robloxUserId', 'username', 'displayName', 'avatarUrl',
+            'fullAvatarUrl', 'verified', 'active', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'robloxUserId', 'username', 'displayName', 'avatarUrl',
+            'fullAvatarUrl', 'verified', 'active', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidRobloxProfile(incoming());
+        allow update: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidId(profileId) &&
+          request.auth.uid == userId &&
+          isValidRobloxProfile(incoming()) &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().robloxUserId == existing().robloxUserId &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'username', 'displayName', 'avatarUrl', 'fullAvatarUrl',
+            'verified', 'active', 'updatedAt'
+          ]);
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(profileId) && request.auth.uid == userId;
+      }
+
+      match /inventory/{itemId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(itemId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+        allow create: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidId(itemId) &&
+          request.auth.uid == userId &&
+          incoming().keys().hasAll([
+            'assetId', 'name', 'creatorName', 'category', 'itemType',
+            'priceText', 'imageUrl', 'ownershipSource', 'equipped', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'assetId', 'name', 'creatorName', 'category', 'itemType',
+            'priceText', 'imageUrl', 'ownershipSource', 'equipped', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidInventoryItem(incoming());
+        allow update: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidId(itemId) &&
+          request.auth.uid == userId &&
+          isValidInventoryItem(incoming()) &&
+          incoming().assetId == existing().assetId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'creatorName', 'category', 'itemType', 'priceText',
+            'imageUrl', 'ownershipSource', 'equipped', 'updatedAt'
+          ]);
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(itemId) && request.auth.uid == userId;
+      }
+
+      match /outfits/{outfitId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(outfitId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+        allow create: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidId(outfitId) &&
+          request.auth.uid == userId &&
+          incoming().keys().hasAll([
+            'name', 'bodyStyle', 'animationKey', 'spawnEffectKey',
+            'wornItemIds', 'previewAvatarUrl', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'name', 'bodyStyle', 'animationKey', 'spawnEffectKey',
+            'wornItemIds', 'previewAvatarUrl', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidSavedOutfit(incoming());
+        allow update: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidId(outfitId) &&
+          request.auth.uid == userId &&
+          isValidSavedOutfit(incoming()) &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'bodyStyle', 'animationKey', 'spawnEffectKey',
+            'wornItemIds', 'previewAvatarUrl', 'updatedAt'
+          ]);
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(outfitId) && request.auth.uid == userId;
+      }
+
+      match /following/{creatorKey} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(creatorKey) && request.auth.uid == userId;
+        allow list: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+        allow create: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidId(creatorKey) &&
+          request.auth.uid == userId &&
+          incoming().creatorKey == creatorKey &&
+          incoming().keys().hasAll(['creatorKey', 'creatorName', 'creatorHandle', 'avatarUrl', 'createdAt']) &&
+          incoming().keys().hasOnly(['creatorKey', 'creatorName', 'creatorHandle', 'avatarUrl', 'createdAt']) &&
+          isValidFollowingCreator(incoming());
+        allow update: if false;
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(creatorKey) && request.auth.uid == userId;
+      }
+    }
+  }
+}
